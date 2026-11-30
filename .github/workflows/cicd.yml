@@ -1,69 +1,63 @@
 name: GreenBasket CI/CD
-
+ 
 on:
   push:
-    branches:
-      - main
-
+    branches: [ main ]
+ 
 permissions:
   contents: read
   pages: write
   id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
+ 
 jobs:
   ci:
-    name: CI - Build and Test
+    name: CI - Build & Test
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-
-      - name: Set up Node.js
+ 
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
-
+          node-version: 20
+ 
       - name: Validate required files
         run: |
-          for file in index.html products.html cart.html style.css script.js; do
-            test -f "$file" || { echo "Missing file: $file"; exit 1; }
-            echo "Found: $file"
+          for f in index.html products.html cart.html style.css script.js business-logic.js package.json tests/shopping.test.js; do
+            if [ ! -f "$f" ]; then
+              echo "Missing required file: $f"
+              exit 1
+            fi
+            echo "Found: $f"
           done
-
+ 
       - name: Validate JavaScript syntax
-        run: node --check script.js
-
+        run: |
+          node --check script.js
+          node --check business-logic.js
+          node --check tests/shopping.test.js
+ 
+      - name: Run automated tests
+        run: npm test
+ 
       - name: Prepare website artifact
         run: |
           mkdir _site
-          cp index.html products.html cart.html style.css script.js _site/
-
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-
+          cp index.html products.html cart.html style.css script.js business-logic.js _site/
+ 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
-
+ 
   deploy:
     name: CD - Deploy
     needs: ci
     runs-on: ubuntu-latest
-
-    permissions:
-      pages: write
-      id-token: write
-
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-
     steps:
       - name: Deploy to GitHub Pages
         id: deployment

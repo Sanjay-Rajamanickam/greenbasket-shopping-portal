@@ -1,0 +1,1 @@
+Online grocery portal (HTML, CSS, JavaScript) with a GitHub Actions CI/CD pipeline deployed to GitHub Pages.

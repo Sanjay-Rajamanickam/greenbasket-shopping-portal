@@ -49,8 +49,7 @@ addButtons.forEach((button) => {
     messageElement.className = "message success";
   });
 });
- 
-// ---------- Cart page: show items and total ----------
+ // ---------- Cart page: show items, discount and final amount ----------
 const cartContent = document.getElementById("cart-content");
  
 if (cartContent) {
@@ -62,7 +61,9 @@ if (cartContent) {
       '<a class="btn" href="products.html">Continue shopping</a>';
   } else {
     const amounts = cart.map((item) => calculateAmount(item.price, item.quantity));
-    const total = calculateTotal(amounts);
+    const subtotal = calculateCartTotal(amounts);
+    const discount = calculateDiscount(subtotal);
+    const finalPayable = calculateFinalPayable(subtotal);
  
     let rows = "";
     cart.forEach((item, i) => {
@@ -74,11 +75,14 @@ if (cartContent) {
     });
  
     cartContent.innerHTML =
+      '<p class="offer">Special offer: 10% off orders of Rs. 500 or more</p>' +
       '<table class="cart-table">' +
       "<tr><th>Product</th><th>Price</th><th>Quantity</th><th>Amount</th></tr>" +
       rows +
       "</table>" +
-      '<p class="total">Total: Rs. ' + total + "</p>" +
+      '<p class="summary">Shopping subtotal: Rs. ' + subtotal + "</p>" +
+      '<p class="summary">Discount: Rs. ' + discount + "</p>" +
+      '<p class="total">Final payable: Rs. ' + finalPayable + "</p>" +
       '<a class="btn" href="products.html">Continue shopping</a> ' +
       '<button class="btn" id="clear-btn">Clear cart</button>';
  
